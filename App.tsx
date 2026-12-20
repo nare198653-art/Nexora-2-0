@@ -37,8 +37,7 @@ import { Lock, ChevronDown, Check, Zap, Target, Coffee, Ghost, Palette, ShieldCh
 import PopoutWindowManager, { PoppedOutWindowConfig } from './components/PopoutWindowManager';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { DailyDebriefModal } from './components/DailyDebriefModal';
-import { getWorkspaceUid } from './firebase';
-import { nexoraFirestoreService } from './services/nexoraFirestoreService';
+import { nexoraDataService as nexoraFirestoreService } from './services/nexoraDataService';
 
 const INITIAL_POSTS: Post[] = [
   { 
@@ -240,7 +239,7 @@ const getAdaptiveDuration = (message: string): number => {
   }
 };
 
-const getMessagePriority = (message: string, type: 'info' | 'success'): number => {
+const getMessagePriority = (message: string, type: 'info' | 'success' | 'error' | 'alert'): number => {
   const msg = message.toLowerCase();
   if (
     msg.includes("achievement unlocked") || 
@@ -272,15 +271,19 @@ const getMessagePriority = (message: string, type: 'info' | 'success'): number =
   return 2; // Normal
 };
 
-const App: React.FC = () => {
-  const uid = useMemo(() => getWorkspaceUid(), []);
+interface AppProps {
+  uid: string;
+  onLogout: () => void;
+}
+
+const App: React.FC<AppProps> = ({ uid, onLogout }) => {
 
   const [activeTab, setActiveTab] = useState<AppTab>(AppTab.HOME);
   const [activeSubTab, setActiveSubTab] = useState<SocialSubTab>('circles');
   const [currentMode, setCurrentMode] = useState<AppMode>(AppMode.NORMAL);
   const [activeLayout, setActiveLayout] = useState<'Classic Cards' | 'Neural Wheel'>('Classic Cards');
   const [isRailOpen, setIsRailOpen] = useState(false);
-  const [posts, setPosts] = useState<Post[]>(INITIAL_POSTS);
+  const [posts, setPosts] = useState<Post[]>([]);
 
   const [tasks, setTasksRaw] = useState<Task[]>(INITIAL_TASKS);
   const tasksRef = useRef<Task[]>(tasks);
@@ -327,11 +330,11 @@ const App: React.FC = () => {
     }
   }, [language, userProfile.language]);
 
-  const [toast, setToast] = useState<{message: string, type: 'info' | 'success'} | null>(null);
+  const [toast, setToast] = useState<{message: string, type: 'info' | 'success' | 'error' | 'alert'} | null>(null);
   const toastQueueRef = useRef<{
     id: string;
     message: string;
-    type: 'info' | 'success';
+    type: 'info' | 'success' | 'error' | 'alert';
     priority: number;
     timestamp: number;
   }[]>([]);
@@ -350,6 +353,13 @@ const App: React.FC = () => {
   // Ghost Session Data (Temporary)
   const [ghostTasks, setGhostTasks] = useState<Task[]>([]);
   const [ghostUserProfile, setGhostUserProfile] = useState<UserProfile | null>(null);
+
+  const updateGhostProfile: React.Dispatch<React.SetStateAction<UserProfile>> = (updater) => {
+    setGhostUserProfile((previous) => {
+      const base = previous || userProfile;
+      return typeof updater === 'function' ? updater(base) : updater;
+    });
+  };
   const [ghostMessages, setGhostMessages] = useState<ChatMessage[]>([]);
   const [ghostDMs, setGhostDMs] = useState<DirectMessage[]>([]);
   const [isGhostLocked, setIsGhostLocked] = useState(true);
@@ -464,8 +474,6 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!uid) return;
 
-    nexoraFirestoreService.seedInitialPostsIfEmpty(INITIAL_POSTS).catch(() => {});
-
     const unsubProfile = nexoraFirestoreService.subscribeUserProfile(
       uid,
       (remoteProfile) => {
@@ -557,7 +565,7 @@ const App: React.FC = () => {
     const unsubPosts = nexoraFirestoreService.subscribePosts(
       uid,
       async (remotePosts) => {
-        const list = remotePosts.length > 0 ? remotePosts : INITIAL_POSTS;
+        const list = remotePosts;
         const likedIds = await nexoraFirestoreService.getUserLikedPostIds(
           uid,
           list.map((p) => p.id)
@@ -924,7 +932,7 @@ const App: React.FC = () => {
     }, duration);
   }
 
-  const showGlobalToast = (message: string, type: 'info' | 'success' = 'info') => {
+  const showGlobalToast = (message: string, type: 'info' | 'success' | 'error' | 'alert' = 'info') => {
     const timestamp = Date.now();
     
     // Duplicate Prevention: merge duplicates into single display
@@ -2263,7 +2271,7 @@ const App: React.FC = () => {
           showToast={showGlobalToast} 
           mode={currentMode} 
           userProfile={effectiveProfile} 
-          onUpdateProfile={currentMode === AppMode.GHOST ? setGhostUserProfile : setUserProfile} 
+          onUpdateProfile={currentMode === AppMode.GHOST ? updateGhostProfile : setUserProfile}
           onInteraction={trackInteraction} 
           tasks={effectiveTasks} 
           setTasks={currentMode === AppMode.GHOST ? setGhostTasks : handleTasksChange} 
@@ -2360,7 +2368,7 @@ const App: React.FC = () => {
           purchasedPostIds={purchasedPostIds}
           allPosts={posts} 
           userProfile={effectiveProfile}
-          onUpdateProfile={currentMode === AppMode.GHOST ? setGhostUserProfile : setUserProfile}
+          onUpdateProfile={currentMode === AppMode.GHOST ? updateGhostProfile : setUserProfile}
           showToast={showGlobalToast}
           followingCount={followedUserIds.length}
         />
@@ -2370,7 +2378,7 @@ const App: React.FC = () => {
           showToast={showGlobalToast} 
           mode={currentMode} 
           userProfile={effectiveProfile} 
-          onUpdateProfile={currentMode === AppMode.GHOST ? setGhostUserProfile : setUserProfile}
+          onUpdateProfile={currentMode === AppMode.GHOST ? updateGhostProfile : setUserProfile}
           tasks={effectiveTasks} 
           setTasks={currentMode === AppMode.GHOST ? setGhostTasks : handleTasksChange} 
           setActiveTab={setActiveTab}
@@ -2576,7 +2584,7 @@ const App: React.FC = () => {
               showToast={showGlobalToast}
               mode={currentMode}
               userProfile={effectiveProfile}
-              onUpdateProfile={currentMode === AppMode.GHOST ? setGhostUserProfile : setUserProfile}
+              onUpdateProfile={currentMode === AppMode.GHOST ? updateGhostProfile : setUserProfile}
               onInteraction={trackInteraction}
               tasks={effectiveTasks}
               setTasks={currentMode === AppMode.GHOST ? setGhostTasks : handleTasksChange}
@@ -2620,7 +2628,7 @@ const App: React.FC = () => {
               purchasedPostIds={purchasedPostIds}
               allPosts={posts}
               userProfile={effectiveProfile}
-              onUpdateProfile={currentMode === AppMode.GHOST ? setGhostUserProfile : setUserProfile}
+              onUpdateProfile={currentMode === AppMode.GHOST ? updateGhostProfile : setUserProfile}
               showToast={showGlobalToast}
               followingCount={followedUserIds.length}
             />
@@ -2999,7 +3007,7 @@ const App: React.FC = () => {
           showGlobalToast={showGlobalToast}
           currentMode={currentMode}
           userProfile={effectiveProfile}
-          setUserProfile={currentMode === AppMode.GHOST ? setGhostUserProfile : setUserProfile}
+          setUserProfile={currentMode === AppMode.GHOST ? updateGhostProfile : setUserProfile}
           posts={posts}
           savedPostIds={savedPostIds}
           purchasedPostIds={purchasedPostIds}
@@ -3048,6 +3056,7 @@ const App: React.FC = () => {
           onToggleFocus={toggleFocusMode}
           onOpenCommandSearch={() => setIsCommandPaletteOpen(true)}
           userProfile={effectiveProfile}
+          onLogout={onLogout}
         />
       )}
 
@@ -3064,6 +3073,7 @@ const App: React.FC = () => {
         onClose={() => setIsDebriefOpen(false)}
         userProfile={effectiveProfile}
         tasks={effectiveTasks}
+        focusSessions={focusSessions}
         onPrepareTomorrow={handlePrepareTomorrow}
         onSaveDebrief={handleSaveDailyDebrief}
       />

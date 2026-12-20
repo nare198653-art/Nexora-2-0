@@ -326,7 +326,7 @@ export const GroupInfoDrawer: React.FC<GroupInfoDrawerProps> = ({
     try {
       navigator.clipboard.writeText(details.inviteLink);
       setInviteCopied(true);
-      if (showToast) showToast("Invite Link Copied!", "success");
+      showToast?.("Invite Link Copied!", "success");
       setTimeout(() => setInviteCopied(false), 2000);
     } catch (e) {
       // Fallback
@@ -335,12 +335,13 @@ export const GroupInfoDrawer: React.FC<GroupInfoDrawerProps> = ({
 
   const handleSaveDetails = () => {
     if (!editName.trim()) {
-      if (showToast) showToast("Name is required", "error");
+      showToast?.("Name is required", "error");
       return;
     }
+    if (!onUpdateGroupDetails) return;
     onUpdateGroupDetails(chat.id, editName.trim(), editDesc.trim(), editPhoto);
     setIsEditing(false);
-    if (showToast) showToast("Group configurations synced", "success");
+    showToast?.("Group configurations synced", "success");
   };
 
   const handleAddSelected = () => {
@@ -348,7 +349,7 @@ export const GroupInfoDrawer: React.FC<GroupInfoDrawerProps> = ({
     onAddMembers(chat.id, selectedToAdd);
     setSelectedToAdd([]);
     setIsAddingMembers(false);
-    if (showToast) showToast("Neural links added to node", "success");
+    showToast?.("Neural links added to node", "success");
   };
 
   const getRoleBadge = (userId: string) => {

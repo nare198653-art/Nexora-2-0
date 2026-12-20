@@ -15,7 +15,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { Post, AppMode, DirectMessage, Message, MessageStatus, MessageIntent, UserInteraction, UserProfile, SocialSubTab, ActiveSession, PinnedMessageRecord } from '../types';
 import { geminiService } from '../services/geminiService';
-import { nexoraFirestoreService } from '../services/nexoraFirestoreService';
+import { nexoraDataService as nexoraFirestoreService } from '../services/nexoraDataService';
 import { SIGNAL_GROUPS_LIST } from './HomeView';
 import { 
   GroupCreationModal, 
@@ -66,7 +66,8 @@ const INTENTS: { id: MessageIntent, icon: any, label: string, color: string }[] 
   { id: 'casual', icon: Coffee, label: 'Casual', color: 'text-emerald-400' },
 ];
 
-const INITIAL_DMS: DirectMessage[] = [
+const INITIAL_DMS: DirectMessage[] = [];
+/*
   {
     id: 'dm-1',
     sender: 'MindsetMastery',
@@ -92,15 +93,16 @@ const INITIAL_DMS: DirectMessage[] = [
       { id: 'm6', text: 'Check out this new React pattern!', fromMe: false, time: '9:00 AM', status: 'seen', intent: 'inform' },
     ]
   }
-];
+*/
 
-const INITIAL_STORIES = [
+const INITIAL_STORIES: any[] = [];
+/*
   { id: 1, name: 'Neural Sync', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150', viewed: false, isAi: true },
   { id: 2, name: 'GrowthLab', avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=150', viewed: false },
   { id: 3, name: 'Alex M.', avatar: 'https://i.pravatar.cc/150?u=alex', viewed: true },
   { id: 4, name: 'StartupOS', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150', viewed: true },
   { id: 5, name: 'DeepWork', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=150', viewed: false },
-];
+*/
 
 const INTEREST_CHIPS = ['All', 'Courses', 'Assets', 'Growth', 'Biohacking', 'SaaS', 'Stoicism'];
 
@@ -207,7 +209,8 @@ interface ThreadedDiscussion {
   category: 'Questions' | 'Ideas' | 'Knowledge' | 'Updates' | 'Resources' | 'Discussions';
 }
 
-const INITIAL_DISCUSSIONS: ThreadedDiscussion[] = [
+const INITIAL_DISCUSSIONS: ThreadedDiscussion[] = [];
+/*
   {
     id: 'disc-dw-1',
     groupId: 'deep-work',
@@ -330,9 +333,9 @@ const INITIAL_DISCUSSIONS: ThreadedDiscussion[] = [
       }
     ]
   }
-];
+*/
 
-const ExploreView: React.FC<ExploreViewProps> = ({ 
+const ExploreView: React.FC<ExploreViewProps> = ({
   mode = AppMode.NORMAL, 
   posts, 
   savedPostIds, 
@@ -2802,7 +2805,7 @@ const ExploreView: React.FC<ExploreViewProps> = ({
 
       if (msgToEdit) {
         if (!canEditMessage(msgToEdit)) {
-          if (showToast) showToast("Editing locked: Message has already been seen or opened by recipient", "error");
+          if (showToast) showToast("Editing locked: Message has already been seen or opened by recipient", "info");
           setEditingMessageId(null);
           setMessageInput('');
           return;
@@ -2837,7 +2840,7 @@ const ExploreView: React.FC<ExploreViewProps> = ({
 
           if (!res.ok) {
             const errData = await res.json();
-            if (showToast) showToast(errData.error || "Editing locked by recipient read status", "error");
+            if (showToast) showToast(errData.error || "Editing locked by recipient read status", "info");
             playLocalSynth('delete');
             // Revert edit by re-fetching conversations
             fetchConversations();
@@ -3014,7 +3017,7 @@ const ExploreView: React.FC<ExploreViewProps> = ({
     const selectedChat = conversations.find(c => c.id === selectedChatId);
     const msg = selectedChat?.messages?.find(m => m.id === msgId);
     if (msg && !canEditMessage(msg)) {
-      if (showToast) showToast("Editing locked: Recipient has already seen or opened this message.", "error");
+      if (showToast) showToast("Editing locked: Recipient has already seen or opened this message.", "info");
       playLocalSynth('delete');
       setActiveMessageMenuId(null);
       return;

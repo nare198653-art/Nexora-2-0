@@ -13,7 +13,7 @@ import {
   AppMode
 } from '../types';
 import { useTranslation } from '../localization/LanguageContext';
-import { nexoraFirestoreService, sanitizeFirestoreId } from '../services/nexoraFirestoreService';
+import { nexoraDataService as nexoraFirestoreService, sanitizeFirestoreId } from '../services/nexoraDataService';
 
 interface DiscoveryItem {
   id: string;
@@ -43,41 +43,8 @@ interface ChatSession {
   pendingAction?: AiPendingAction | null;
 }
 
-const INITIAL_DISCOVERY_ITEMS: DiscoveryItem[] = [
-  {
-    id: 'trending-1',
-    title: 'The Dopamine Reset: Reclaim Focus',
-    summary: 'A neurobiological approach to filtering digital noise and achieving deep work states in a hyper-connected world.',
-    category: 'Trending',
-    image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&q=80&w=400',
-    prompt: 'How can I implement a 24-hour dopamine detox to improve my productivity score in Nexora?',
-    icon: <Zap size={14} className="text-orange-400" />
-  },
-  {
-    id: 'goal-1',
-    title: 'Advanced React Architecture',
-    summary: 'Mastering Compound Components and Render Props to build scalable Nexora-like interfaces.',
-    category: 'Goal-Oriented',
-    image: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&q=80&w=400',
-    prompt: 'Explain the Compound Component pattern in React. How does it help in building complex UI dashboards like Nexora?',
-    icon: <Rocket size={14} className="text-indigo-400" />
-  },
-  {
-    id: 'dive-1',
-    title: 'Naval Ravikant on Wealth',
-    summary: 'Deep dive into specific leverage points: Code, Media, and Capital. How to build without permission.',
-    category: 'Deep Dive',
-    image: 'https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&q=80&w=400',
-    prompt: 'Break down Navals "How to Get Rich" thread. Specifically, how do I apply the concept of specific knowledge to my coding career?',
-    icon: <Lightbulb size={14} className="text-yellow-400" />
-  }
-];
-
-const INITIAL_NEWS: NewsHighlight[] = [
-  { id: 'n1', headline: "Global productivity levels hit 5-year high due to AI automation", source: "Neural Times", time: "12m ago", impact: 'high', tag: 'Economy' },
-  { id: 'n2', headline: "New study reveals 15-minute 'Grind' sessions beat 4-hour marathons", source: "Focus Lab", time: "1h ago", impact: 'medium', tag: 'Science' },
-  { id: 'n3', headline: "Gemini 3 capabilities expanded for complex architectural reasoning", source: "Nexora Dev", time: "3h ago", impact: 'high', tag: 'Update' },
-];
+const INITIAL_DISCOVERY_ITEMS: DiscoveryItem[] = [];
+const INITIAL_NEWS: NewsHighlight[] = [];
 
 interface AIBrainViewProps {
   userProfile: UserProfile;
