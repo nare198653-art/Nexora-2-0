@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { geminiService } from '../services/geminiService';
 import { AppMode, Post, UserProfile, CreatorProjectRecord } from '../types';
 import { useTranslation } from '../localization/LanguageContext';
-import { nexoraFirestoreService } from '../services/nexoraFirestoreService';
+import { nexoraDataService as nexoraFirestoreService } from '../services/nexoraDataService';
 import { firebaseStorageService } from '../services/firebaseStorageService';
 import { 
   Sparkles, Camera, Image as ImageIcon, Sliders, Info, Wand2, Lightbulb, 

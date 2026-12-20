@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Home, Compass, PenTool, Zap, Brain, User, Lock, EyeOff, Layers, Command, Sparkles, Activity, ShieldCheck, ChevronRight } from 'lucide-react';
+import { Home, Compass, PenTool, Zap, Brain, User, Lock, EyeOff, Layers, Command, Sparkles, Activity, ShieldCheck, ChevronRight, LogOut } from 'lucide-react';
 import { AppTab, AppMode, UserProfile } from '../types';
 import { useTranslation } from '../localization/LanguageContext';
 
@@ -13,6 +13,7 @@ interface SidebarProps {
   onToggleFocus?: () => void;
   onOpenCommandSearch?: () => void;
   userProfile?: UserProfile;
+  onLogout?: () => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ 
@@ -23,7 +24,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   onToggleGhost, 
   onToggleFocus,
   onOpenCommandSearch,
-  userProfile
+  userProfile,
+  onLogout
 }) => {
   const { t } = useTranslation();
   const isFocusMode = currentMode === AppMode.FOCUS;
@@ -274,6 +276,15 @@ const Sidebar: React.FC<SidebarProps> = ({
               </p>
             </div>
           </div>
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full flex items-center justify-center gap-2 rounded-2xl border border-slate-800 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:border-rose-500/30 hover:text-rose-300"
+            >
+              <LogOut size={14} /> Sign out
+            </button>
+          )}
         </div>
       </aside>
     </>

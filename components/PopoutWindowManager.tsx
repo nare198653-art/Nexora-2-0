@@ -12,6 +12,7 @@ import {
   UserProfile,
   ActiveSession,
   Task,
+  UserInteraction,
   AiActionDispatcher,
   FocusSessionRecord,
   DailyDebriefRecord
@@ -48,7 +49,7 @@ interface PopoutWindowManagerProps {
   onOpenStandalone: (tab: AppTab, subTab?: SocialSubTab) => void;
   
   // Shared view props
-  showGlobalToast: (message: string, type?: 'info' | 'success' | 'alert') => void;
+  showGlobalToast: (message: string, type?: 'info' | 'success' | 'alert' | 'error') => void;
   currentMode: AppMode;
   userProfile: UserProfile;
   setUserProfile: React.Dispatch<React.SetStateAction<UserProfile>>;
@@ -59,7 +60,7 @@ interface PopoutWindowManagerProps {
   buyPost: (postId: string) => void;
   handleToggleLike: (id: string) => void;
   handleToggleFollow: (creatorName: string) => void;
-  trackInteraction: (type: string, targetId: string) => void;
+  trackInteraction: (postId: string, type: UserInteraction['type']) => void;
   activeSession: ActiveSession | null;
   setActiveSession: React.Dispatch<React.SetStateAction<ActiveSession | null>>;
   completeFocusSession: () => void;

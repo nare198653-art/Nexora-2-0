@@ -6,12 +6,9 @@ import { nextStepService, BonusChallenge } from '../services/nextStepService';
 import { CheckCircle2, Circle, Clock, Flame, BookOpen, Heart, DollarSign, Target, Trophy, Medal, Crown, Quote, Sparkles, Timer, Play, Pause, RotateCcw, Wind, Zap, ArrowRight, Shield, ShieldCheck, X, TrendingUp, Brain, Cpu, Bell, Ghost, Activity, Rocket, Wrench, Moon, Users, Plus, Award, ChevronLeft, ChevronRight, Compass, AlertCircle, UserPlus, MoreHorizontal, Layers, LayoutGrid, SlidersHorizontal, ArrowUp, ArrowDown, Eye, EyeOff, RotateCcw as ResetIcon, Sparkles as AiIcon, ClipboardList, Palette, Loader2 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { Task, LeaderboardUser, AppMode, UserProfile, AppTab, SocialSubTab, ActiveSession, UserPublicProfile } from '../types';
-import { nexoraFirestoreService } from '../services/nexoraFirestoreService';
+import { nexoraDataService as nexoraFirestoreService } from '../services/nexoraDataService';
 
-const productivityData = [
-  { name: 'Mon', score: 28 }, { name: 'Tue', score: 42 }, { name: 'Wed', score: 35 },
-  { name: 'Thu', score: 68 }, { name: 'Fri', score: 55 }, { name: 'Sat', score: 85 }, { name: 'Sun', score: 48 },
-];
+const productivityData: Array<{ name: string; score: number }> = [];
 
 const OTHER_USERS: LeaderboardUser[] = [
   { id: '1', name: 'Sarah J.', avatar: 'https://i.pravatar.cc/150?u=sarah', score: 982, tasksCompleted: 42, rank: 1, streak: 24, globalBurn: '96%', neuralAward: 'Grind Master' },
@@ -358,105 +355,91 @@ const REPORTS_DATA: Record<string, ReportData> = {
     id: 'week',
     label: 'Week',
     title: 'Weekly Epoch Synthesis',
-    desc: 'Level Up credentials, cognitive load, and goal relays',
-    spendNexora: '14.8 hrs',
-    spendProductivity: '9.2 hrs',
-    spendGrowth: '5.6 hrs',
-    nexoraPercent: '100%',
-    productivityPercent: '62%',
-    growthPercent: '38%',
-    avgFocus: '89.2%',
-    peakFlow: 'Alpha State Active',
+    desc: 'Recorded activity for the current week',
+    spendNexora: '0 hrs',
+    spendProductivity: '0 hrs',
+    spendGrowth: '0 hrs',
+    nexoraPercent: '0%',
+    productivityPercent: '0%',
+    growthPercent: '0%',
+    avgFocus: '0%',
+    peakFlow: 'No recorded activity',
     focusBars: [
-      { day: 'M', val: '65%' },
-      { day: 'T', val: '82%' },
-      { day: 'W', val: '74%' },
-      { day: 'T', val: '91%' },
-      { day: 'F', val: '86%' },
-      { day: 'S', val: '95%' },
-      { day: 'S', val: '80%' }
+      { day: 'M', val: '0%' }, { day: 'T', val: '0%' }, { day: 'W', val: '0%' },
+      { day: 'T', val: '0%' }, { day: 'F', val: '0%' }, { day: 'S', val: '0%' },
+      { day: 'S', val: '0%' }
     ]
   },
   month: {
     id: 'month',
     label: 'Month',
     title: 'Monthly Epoch Synthesis',
-    desc: 'Macro trends, sustained cognitive endurance, and system calibration',
-    spendNexora: '64.5 hrs',
-    spendProductivity: '41.2 hrs',
-    spendGrowth: '23.3 hrs',
-    nexoraPercent: '100%',
-    productivityPercent: '64%',
-    growthPercent: '36%',
-    avgFocus: '88.5%',
-    peakFlow: 'Deep Flow Achieved',
+    desc: 'Recorded activity for the current month',
+    spendNexora: '0 hrs',
+    spendProductivity: '0 hrs',
+    spendGrowth: '0 hrs',
+    nexoraPercent: '0%',
+    productivityPercent: '0%',
+    growthPercent: '0%',
+    avgFocus: '0%',
+    peakFlow: 'No recorded activity',
     focusBars: [
-      { day: 'W1', val: '82%' },
-      { day: 'W2', val: '89%' },
-      { day: 'W3', val: '85%' },
-      { day: 'W4', val: '91%' }
+      { day: 'W1', val: '0%' }, { day: 'W2', val: '0%' },
+      { day: 'W3', val: '0%' }, { day: 'W4', val: '0%' }
     ]
   },
   '4 months': {
     id: '4 months',
     label: '4 Months',
     title: 'Quadrimester Epoch Synthesis',
-    desc: 'Extended skill mastery, neuroplastic development, and habit architecture',
-    spendNexora: '254.0 hrs',
-    spendProductivity: '162.5 hrs',
-    spendGrowth: '91.5 hrs',
-    nexoraPercent: '100%',
-    productivityPercent: '64%',
-    growthPercent: '36%',
-    avgFocus: '87.9%',
-    peakFlow: 'Neuro-Sustained State',
+    desc: 'Recorded activity for the current four-month period',
+    spendNexora: '0 hrs',
+    spendProductivity: '0 hrs',
+    spendGrowth: '0 hrs',
+    nexoraPercent: '0%',
+    productivityPercent: '0%',
+    growthPercent: '0%',
+    avgFocus: '0%',
+    peakFlow: 'No recorded activity',
     focusBars: [
-      { day: 'M1', val: '84%' },
-      { day: 'M2', val: '88%' },
-      { day: 'M3', val: '86%' },
-      { day: 'M4', val: '91%' }
+      { day: 'M1', val: '0%' }, { day: 'M2', val: '0%' },
+      { day: 'M3', val: '0%' }, { day: 'M4', val: '0%' }
     ]
   },
   '6 months': {
     id: '6 months',
     label: '6 Months',
     title: 'Bi-Annual Epoch Synthesis',
-    desc: 'Deep evolutionary analysis, foundational streak tracking, and life alignment',
-    spendNexora: '385.2 hrs',
-    spendProductivity: '246.0 hrs',
-    spendGrowth: '139.2 hrs',
-    nexoraPercent: '100%',
-    productivityPercent: '64%',
-    growthPercent: '36%',
-    avgFocus: '89.0%',
-    peakFlow: 'Sublime Synthesis Level',
+    desc: 'Recorded activity for the current six-month period',
+    spendNexora: '0 hrs',
+    spendProductivity: '0 hrs',
+    spendGrowth: '0 hrs',
+    nexoraPercent: '0%',
+    productivityPercent: '0%',
+    growthPercent: '0%',
+    avgFocus: '0%',
+    peakFlow: 'No recorded activity',
     focusBars: [
-      { day: 'M1', val: '83%' },
-      { day: 'M2', val: '86%' },
-      { day: 'M3', val: '88%' },
-      { day: 'M4', val: '92%' },
-      { day: 'M5', val: '89%' },
-      { day: 'M6', val: '94%' }
+      { day: 'M1', val: '0%' }, { day: 'M2', val: '0%' }, { day: 'M3', val: '0%' },
+      { day: 'M4', val: '0%' }, { day: 'M5', val: '0%' }, { day: 'M6', val: '0%' }
     ]
   },
   year: {
     id: 'year',
     label: 'Year',
     title: 'Annual Epoch Synthesis',
-    desc: 'Ultimate character leveling, legacy goal achievement, and pure mental transcendence',
-    spendNexora: '784.0 hrs',
-    spendProductivity: '492.2 hrs',
-    spendGrowth: '291.8 hrs',
-    nexoraPercent: '100%',
-    productivityPercent: '63%',
-    growthPercent: '37%',
-    avgFocus: '89.5%',
-    peakFlow: 'Transcendent Evolution Complete',
+    desc: 'Recorded activity for the current year',
+    spendNexora: '0 hrs',
+    spendProductivity: '0 hrs',
+    spendGrowth: '0 hrs',
+    nexoraPercent: '0%',
+    productivityPercent: '0%',
+    growthPercent: '0%',
+    avgFocus: '0%',
+    peakFlow: 'No recorded activity',
     focusBars: [
-      { day: 'Q1', val: '86%' },
-      { day: 'Q2', val: '89%' },
-      { day: 'Q3', val: '91%' },
-      { day: 'Q4', val: '92%' }
+      { day: 'Q1', val: '0%' }, { day: 'Q2', val: '0%' },
+      { day: 'Q3', val: '0%' }, { day: 'Q4', val: '0%' }
     ]
   }
 };
@@ -971,9 +954,6 @@ const HomeView: React.FC<HomeViewProps> = ({
   const [initialTime, setInitialTime] = useState(30 * 60);
   const [isActive, setIsActive] = useState(false);
   const [focusedTaskId, setFocusedTaskId] = useState<string | null>(null);
-  const [showCelebration, setShowCelebration] = useState(false);
-  const [showReflection, setShowReflection] = useState(false);
-  const [reflectionInput, setReflectionInput] = useState('');
   const timerRef = useRef<number | null>(null);
   const activeFocusRecordIdRef = useRef<string | null>(null);
   const focusSessionStartTimeRef = useRef<number>(0);
@@ -1065,7 +1045,7 @@ const HomeView: React.FC<HomeViewProps> = ({
   }, [tasks]);
 
   const leaderboard = useMemo(() => {
-    const userScore = 940 + (completedCount * 15);
+    const userScore = userProfile?.xp || 0;
     const userObj: LeaderboardUser = { 
       id: userProfile?.userId || '2', 
       name: userProfile?.name || 'Alex M.', 
@@ -1092,8 +1072,7 @@ const HomeView: React.FC<HomeViewProps> = ({
       }));
     const existingNames = new Set(publicLeaderboardEntries.map(u => u.name.toLowerCase()));
     const combined = [
-      ...publicLeaderboardEntries,
-      ...OTHER_USERS.filter(u => !existingNames.has(u.name.toLowerCase())),
+      ...publicLeaderboardEntries.filter(u => u.id !== userObj.id),
       userObj
     ].sort((a, b) => b.score - a.score);
     return combined.map((u, i) => ({ ...u, rank: i + 1 }));
@@ -1179,6 +1158,11 @@ const HomeView: React.FC<HomeViewProps> = ({
   };
 
   const triggerNextMeaningfulStep = async () => {
+    if (!userProfile) {
+      setIsGeneratingNextStep(false);
+      setShowBonusStepNotification(false);
+      return;
+    }
     setIsGeneratingNextStep(true);
     setShowBonusStepNotification(true);
     
@@ -1380,12 +1364,6 @@ const HomeView: React.FC<HomeViewProps> = ({
       showToast("Session Complete! Take a break.", "success");
     }
 
-    setShowCelebration(true);
-    setTimeout(() => {
-      setShowCelebration(false);
-      setShowReflection(true);
-    }, 3000);
-    
     // Reward XP for completing a deep work session
     if (onInteraction) {
       onInteraction('deep-work-session', 'purchase'); // Using 'purchase' as a high-value interaction for XP
@@ -1603,69 +1581,6 @@ const HomeView: React.FC<HomeViewProps> = ({
            </p>
         </div>
       )}
-      {/* Celebration Overlay */}
-      {showCelebration && (
-        <div className="fixed inset-0 z-[100] bg-slate-950 flex flex-col items-center justify-center animate-in fade-in duration-500">
-          <div className="relative">
-            <div className="absolute inset-0 bg-orange-500/20 blur-[100px] animate-pulse" />
-            <div className="relative flex flex-col items-center gap-6">
-              <div className="w-24 h-24 bg-orange-600 rounded-[32px] flex items-center justify-center text-white shadow-[0_0_50px_rgba(234,88,12,0.4)] animate-bounce">
-                <Flame size={48} fill="currentColor" />
-              </div>
-              <h2 className="text-4xl md:text-6xl font-bold text-white font-outfit uppercase tracking-tighter text-center">
-                🔥 30 minutes protected.
-              </h2>
-              <p className="text-orange-500 font-bold uppercase tracking-[0.4em] text-xs animate-pulse">Neural focus threshold achieved</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Reflection Modal */}
-      {showReflection && (
-        <div className="fixed inset-0 z-[110] bg-slate-950 flex items-center justify-center p-6 animate-in fade-in duration-700">
-          <div className="max-w-2xl w-full space-y-12 text-center">
-            <div className="space-y-4">
-              <div className="flex justify-center mb-8">
-                <Shield size={32} className="text-slate-700" />
-              </div>
-              <h2 className="text-3xl md:text-5xl font-bold text-white font-outfit tracking-tight leading-tight">
-                Imagine doing this daily.<br />
-                <span className="text-slate-500">Who are you becoming?</span>
-              </h2>
-            </div>
-
-            <div className="relative group">
-              <input 
-                type="text"
-                value={reflectionInput}
-                onChange={(e) => setReflectionInput(e.target.value)}
-                autoFocus
-                placeholder="Type your commitment..."
-                className="w-full bg-transparent border-b-2 border-slate-800 py-6 text-xl md:text-2xl text-white outline-none focus:border-white transition-all text-center font-medium placeholder:text-slate-800"
-              />
-              <div className="absolute bottom-0 left-0 h-0.5 bg-white w-0 group-focus-within:w-full transition-all duration-1000" />
-            </div>
-
-            <button 
-              onClick={() => {
-                if (reflectionInput.trim()) {
-                  if (activeFocusRecordIdRef.current && onFocusReflectionSave) {
-                    onFocusReflectionSave(activeFocusRecordIdRef.current, reflectionInput.trim());
-                  }
-                  showToast("Commitment Indexed", "success");
-                  setShowReflection(false);
-                  setReflectionInput('');
-                }
-              }}
-              className="group flex items-center gap-4 mx-auto px-12 py-5 bg-white text-slate-950 rounded-full font-bold uppercase tracking-[0.3em] text-xs hover:bg-slate-200 transition-all active:scale-95 shadow-[0_0_40px_rgba(255,255,255,0.1)]"
-            >
-              Continue <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-        </div>
-      )}
-
       {mode === AppMode.GRIND && (
         <div className="bg-orange-600/10 border border-orange-500/20 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 animate-in slide-in-from-top-4 duration-500 shadow-lg shadow-orange-950/10">
           <div className="flex items-center gap-4 min-w-0 flex-1">
@@ -1739,7 +1654,7 @@ const HomeView: React.FC<HomeViewProps> = ({
           </h1>
           <p className="text-slate-400 font-medium font-sans">
             {isGhost ? 'Your session is isolated and encrypted.' : (
-              <>Your life is <button onClick={() => setShowProgressModal(true)} className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/30 underline-offset-4 transition-colors font-bold">1% better</button> today. Every completed mission updates your brain context.</>
+              <>Recorded activity is summarized below. <button onClick={() => setShowProgressModal(true)} className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/30 underline-offset-4 transition-colors font-bold">View your progress</button>.</>
             )}
           </p>
         </div>
@@ -2200,7 +2115,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                     <Zap size={14} /> Weekly Insight
                   </h4>
                   <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
-                    Your Skill output is up <span className="text-emerald-400 font-bold">12%</span>. Maintaining this velocity will complete your React module 3 days ahead of schedule.
+                    This view shows only your recorded tasks and focus sessions. No historical comparison is available until more data is recorded.
                   </p>
                </div>
              </div>
@@ -2700,8 +2615,8 @@ const HomeView: React.FC<HomeViewProps> = ({
                     <Flame size={20} />
                   </div>
                   <div>
-                    <h4 className="text-2xl font-bold text-white font-outfit">12 Days</h4>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Continuous Velocity</p>
+                    <h4 className="text-2xl font-bold text-white font-outfit">{userProfile?.streak || 0} Days</h4>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Recorded Streak</p>
                   </div>
                 </div>
                 <div className="bg-slate-950 border border-slate-800 p-6 rounded-3xl space-y-4">
@@ -2709,8 +2624,8 @@ const HomeView: React.FC<HomeViewProps> = ({
                     <Brain size={20} />
                   </div>
                   <div>
-                    <h4 className="text-2xl font-bold text-white font-outfit">84%</h4>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Cognitive Retention</p>
+                    <h4 className="text-2xl font-bold text-white font-outfit">{completedCount}/{totalCount}</h4>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tasks Completed</p>
                   </div>
                 </div>
               </div>
@@ -2746,7 +2661,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                 <div className="space-y-2 text-center md:text-left">
                   <h4 className="text-lg font-bold text-white font-outfit uppercase tracking-tight">Neural Milestone Reached</h4>
                   <p className="text-xs text-slate-400 font-medium leading-relaxed">
-                    By engaging with Nexora's signal feed, you've processed over <span className="text-indigo-400 font-bold">42 high-signal nodes</span> this week. Your cognitive trajectory is currently <span className="text-emerald-400 font-bold">14% steeper</span> than the average node in your network.
+                    This milestone view is based only on your <span className="text-indigo-400 font-bold">{completedCount} completed tasks</span>. No improvement claim is shown without a previous valid day.
                   </p>
                 </div>
               </div>

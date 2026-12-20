@@ -306,6 +306,7 @@ export interface UserProfile {
       preferredWordingStyle?: string;
       preferredDifficulty?: 'micro' | 'easy' | 'medium';
       notificationFrequency?: 'low' | 'medium' | 'high';
+      recoverySuccessRate?: number;
     };
     currentMission?: {
       id: string;
@@ -316,6 +317,7 @@ export interface UserProfile {
       createdAt: number;
       status: 'pending' | 'started' | 'completed' | 'ignored';
       reflection?: string;
+      parentGoal?: string;
     } | null;
     rescueChainLevel: number;
   };
